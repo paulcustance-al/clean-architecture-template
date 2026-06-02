@@ -35,14 +35,20 @@ public sealed class ApplicationDbContext(
         //     - eventual consistency
         //     - handlers can fail
 
+        List<IDomainEvent> domainEvents = ExtractDomainEvents();
         int result = await base.SaveChangesAsync(cancellationToken);
 
-        await PublishDomainEventsAsync();
+        await PublishDomainEventsAsync(domainEvents);
 
         return result;
     }
 
-    private async Task PublishDomainEventsAsync()
+    private async Task PublishDomainEventsAsync(IEnumerable<IDomainEvent> domainEvents)
+    {
+        await domainEventsDispatcher.DispatchAsync(domainEvents);
+    }
+
+    private List<IDomainEvent> ExtractDomainEvents()
     {
         var domainEvents = ChangeTracker
             .Entries<Entity>()
@@ -56,7 +62,6 @@ public sealed class ApplicationDbContext(
                 return domainEvents;
             })
             .ToList();
-
-        await domainEventsDispatcher.DispatchAsync(domainEvents);
+        return domainEvents;
     }
 }

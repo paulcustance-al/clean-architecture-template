@@ -22,6 +22,8 @@ internal sealed class UpdateTodoCommandHandler(
 
         todoItem.Description = command.Description;
 
+        todoItem.Raise(new TodoItemUpdatedDomainEvent(todoItem.Id));
+
         await context.SaveChangesAsync(cancellationToken);
         
         return Result.Success();

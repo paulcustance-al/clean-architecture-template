@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 namespace Web.Api.Extensions;
 
@@ -7,7 +7,7 @@ internal static class ServiceCollectionExtensions
 {
     internal static IServiceCollection AddSwaggerGenWithAuth(this IServiceCollection services)
     {
-        services.AddSwaggerGen(o =>
+        services.AddSwaggerGen(static o =>
         {
             o.CustomSchemaIds(id => id.FullName!.Replace('+', '-'));
 
@@ -23,22 +23,13 @@ internal static class ServiceCollectionExtensions
 
             o.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, securityScheme);
 
-            var securityRequirement = new OpenApiSecurityRequirement
+            o.AddSecurityRequirement(document => new OpenApiSecurityRequirement
             {
                 {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = JwtBearerDefaults.AuthenticationScheme
-                        }
-                    },
+                    new OpenApiSecuritySchemeReference(JwtBearerDefaults.AuthenticationScheme, document),
                     []
                 }
-            };
-
-            o.AddSecurityRequirement(securityRequirement);
+            });
         });
 
         return services;
